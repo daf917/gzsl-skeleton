@@ -154,6 +154,7 @@ def main(args):
         'epoch': training['num_epochs'],
         'config': config,
         'split': split,
+        'class_names': class_names,
         'attribute_mean': model.attr_mean.cpu(),
         'attribute_std': model.attr_std.cpu(),
         'model_state_dict': model.state_dict(),

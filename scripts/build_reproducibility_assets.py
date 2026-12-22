@@ -1,11 +1,3 @@
-"""
-Build reproducibility assets.
-
-The generated files are intentionally plain JSON/CSV/Markdown so users can
-inspect the exact prompt template, body-part descriptions, and class splits
-without running training code.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -16,16 +8,7 @@ from typing import Dict, Iterable, List
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BODY_PARTS = ["head", "torso", "left arm", "right arm", "left leg", "right leg"]
 RANDOM_SEEDS = [20260825, 20260826, 20260827]
-
-PROMPT_TEMPLATE = """You are an expert in skeleton-based human action analysis. Given an action class and a body part, describe only the observable motion evidence of this body part during the action. Do not mention objects, scene context, appearance, or intention. Use one concise sentence with a consistent style. If the body part has no salient motion, describe it as weak or stable motion. Output only the description sentence.
-
-Action class: {action class}
-Body part: {body part}
-Description:
-"""
-
 
 NTU120_CLASSES = [
     "drink water",
@@ -184,20 +167,7 @@ HMDB51_CLASSES = [
     "wave",
 ]
 
-# The public PKU-MMD paper/repository exposes 51 indexed labels, while class-name
-# tables are often distributed with the dataset package. Names below preserve the
-# labels already present in this repository and use index-safe names for the rest.
-PKU_MMD_CLASSES = [
-    "bow", "brushing teeth", "check time", "cheer up", "clean", "clapping",
-    "drink", "eat", "fall", "fight", "give an item", "hand waving", "hit",
-    "hug", "kick", "lie down", "make a phone call", "point", "pose", "push",
-    "put on clothes", "read", "ride bike", "ride horse", "run", "sit down",
-    "stand up", "take a photo", "take off clothes", "throw", "touch",
-    "turn left", "turn right", "walk", "wave goodbye", "wear glasses",
-    "wear hat", "wear shoes", "write", "yawn", "salute", "cross hands",
-    "touch head", "touch chest", "touch back", "touch neck", "nausea/vomiting",
-    "hop", "jump", "shake hands", "put on/take off cap",
-]
+PKU_MMD_CLASSES = json.loads((ROOT / "data" / "pku_mmd_classes.json").read_text(encoding="utf-8"))
 
 DATASETS = {
     "ntu60": NTU120_CLASSES[:60],
@@ -229,161 +199,9 @@ PROVIDED_UNSEEN = {
 }
 
 
-def action_phrase(action: str) -> str:
-    return action.replace("_", " ").replace("/", " or ")
-
-
-def weak(part: str) -> str:
-    return f"The {part} remains mostly stable with only small balance-related adjustments."
-
-
-def describe(action: str, part: str) -> str:
-    a = action_phrase(action).lower()
-    arm_action = any(k in a for k in [
-        "clap", "hand", "arm", "throw", "catch", "hit", "punch", "push", "pull",
-        "wave", "write", "read", "phone", "keyboard", "point", "salute", "hug",
-        "wear", "take off", "rub", "touch", "basket", "ball", "bat", "tennis",
-        "golf", "fencing", "sword", "box", "bottle", "photo", "selfie", "juggle",
-        "fold", "cut", "staple", "money", "cream", "bag", "high-five",
-    ])
-    leg_action = any(k in a for k in [
-        "walk", "run", "jump", "hop", "kick", "sit", "stand", "squat", "fall",
-        "stagger", "climb", "bike", "horse", "skate", "ski", "lunges", "toe",
-        "side kick", "butt kicks", "cartwheel", "somersault", "crawl",
-    ])
-    head_action = any(k in a for k in [
-        "head", "nod", "shake head", "bow", "look", "sniff", "yawn", "blow nose",
-        "hair", "face", "glasses", "whisper", "kiss", "laugh", "smile", "smoke",
-    ])
-    torso_action = any(k in a for k in [
-        "sit", "stand", "squat", "fall", "stagger", "bow", "bend", "turn", "spin",
-        "climb", "crawl", "ride", "run", "walk", "jump", "dive", "surf", "row",
-        "cartwheel", "somersault", "stretch", "pushup", "pullup",
-    ])
-
-    side = "left" if part.startswith("left") else "right" if part.startswith("right") else ""
-    limb = part.split()[-1]
-
-    if part == "head":
-        if "shake head" in a:
-            return "The head rotates repeatedly from side to side with a short rhythmic range."
-        if "nod" in a or "bow" in a:
-            return "The head tilts downward and returns upward in a clear sagittal motion."
-        if head_action:
-            return "The head shows localized orientation changes near the face and upper body."
-        if leg_action or torso_action:
-            return "The head follows the torso with small stabilizing motion during the action."
-        return weak(part)
-
-    if part == "torso":
-        if "fall" in a:
-            return "The torso tilts rapidly away from upright posture and descends toward the ground."
-        if "sit" in a:
-            return "The torso lowers from standing height and leans slightly during the transition."
-        if "stand" in a:
-            return "The torso rises from a lowered posture to an upright stable posture."
-        if "turn" in a or "spin" in a:
-            return "The torso rotates around the vertical axis while maintaining body balance."
-        if torso_action:
-            return "The torso shifts, bends, or rotates to support the main whole-body movement."
-        if arm_action:
-            return "The torso remains mostly upright with mild counter-movement to support the arms."
-        return weak(part)
-
-    if limb == "arm":
-        if arm_action:
-            if "clap" in a or "palms" in a:
-                return f"The {part} moves inward toward the body midline and repeats a short contact motion."
-            if "wave" in a:
-                return f"The {part} swings side to side or up and down with a repeated waving rhythm."
-            if "throw" in a or "shoot" in a:
-                return f"The {part} retracts and then extends forward or upward in a release-like motion."
-            if "punch" in a or "hit" in a or "push" in a:
-                return f"The {part} extends forcefully away from the torso and then retracts."
-            if "hug" in a:
-                return f"The {part} moves forward and inward toward the front of the torso."
-            if "cross" in a:
-                return f"The {part} crosses inward across the front of the torso."
-            return f"The {part} performs the dominant localized motion with visible bending and extension."
-        if leg_action or torso_action:
-            return f"The {part} makes small balancing swings while the lower body drives the action."
-        return weak(part)
-
-    if limb == "leg":
-        if leg_action:
-            if "kick" in a:
-                return f"The {part} lifts and extends outward before returning toward the support posture."
-            if "walk" in a or "run" in a:
-                return f"The {part} alternates forward and backward with rhythmic stepping motion."
-            if "jump" in a or "hop" in a:
-                return f"The {part} bends for takeoff and extends during upward body displacement."
-            if "sit" in a or "squat" in a:
-                return f"The {part} bends at the hip and knee as the body lowers."
-            if "stand" in a:
-                return f"The {part} extends at the hip and knee as the body rises."
-            if "fall" in a:
-                return f"The {part} loses stable support and moves irregularly during the descent."
-            return f"The {part} shows clear displacement or bending that supports the whole-body action."
-        if arm_action or head_action:
-            return f"The {part} remains mostly planted with minor posture corrections."
-        return weak(part)
-
-    return weak(part)
-
-
 def write_json(path: Path, data: Dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def write_prompt_template() -> None:
-    text = f"""# Exact Prompt Template
-
-This file is synchronized with Appendix A, Section 6.
-
-## Prompt Template
-
-```text
-{PROMPT_TEMPLATE.rstrip()}
-```
-
-The placeholders `{{action class}}` and `{{body part}}` are replaced by the action class name and one of the six predefined body parts.
-
-## Generation Settings
-
-- model: GPT-4o-mini, used in an offline preprocessing stage
-- temperature: 0
-- top-p: 1.0
-- maximum output length: 80 tokens
-- post-processing: deterministic text normalization only; no manual semantic rewriting
-
-## Body Parts
-
-{chr(10).join(f'- {part}' for part in BODY_PARTS)}
-"""
-    (ROOT / "prompts").mkdir(exist_ok=True)
-    (ROOT / "prompts" / "prompt_template.md").write_text(text, encoding="utf-8")
-
-
-def build_descriptions(dataset: str, classes: List[str]) -> List[Dict]:
-    return [
-        {
-            "class_id": idx,
-            "action_class": name,
-            "head": describe(name, "head"),
-            "torso": describe(name, "torso"),
-            "left_arm": describe(name, "left arm"),
-            "right_arm": describe(name, "right arm"),
-            "left_leg": describe(name, "left leg"),
-            "right_leg": describe(name, "right leg"),
-        }
-        for idx, name in enumerate(classes)
-    ]
-
-
-def write_descriptions() -> None:
-    for dataset, classes in DATASETS.items():
-        write_json(ROOT / "data" / "prompts" / f"{dataset}.json", build_descriptions(dataset, classes))
 
 
 def split_payload(dataset: str, classes: List[str], seen: Iterable[int], unseen: Iterable[int], protocol: str, index: int, seed: int | None) -> Dict:

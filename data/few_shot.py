@@ -7,6 +7,8 @@ This module implements few-shot learning support as described in the paper:
 - Test-time adaptation
 """
 
+from copy import deepcopy
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -26,7 +28,8 @@ class FewShotSampler(Sampler):
                  num_way: int = 5,
                  num_shots: int = 16,
                  num_episodes: int = 1000,
-                 shuffle: bool = True):
+                 shuffle: bool = True,
+                 seed: Optional[int] = None):
         """
         Args:
             labels: List of all sample labels
@@ -35,47 +38,39 @@ class FewShotSampler(Sampler):
             num_episodes: Number of episodes to sample
             shuffle: Whether to shuffle classes
         """
-        self.labels = np.array(labels)
+        self.labels = np.asarray(labels)
+        if self.labels.ndim != 1 or min(num_way, num_shots, num_episodes) < 1:
+            raise ValueError("Expected one label per sample and positive episode sizes.")
         self.num_way = num_way
         self.num_shots = num_shots
         self.num_episodes = num_episodes
         self.shuffle = shuffle
-        
-        # Get unique classes
+        self.seed = seed if seed is not None or shuffle else 0
+        self.rng = np.random.default_rng(self.seed)
         self.unique_classes = np.unique(self.labels)
+        if len(self.unique_classes) < num_way:
+            raise ValueError(f"Each episode requires {num_way} distinct classes.")
+        self.indices = {c: np.flatnonzero(self.labels == c) for c in self.unique_classes}
+        for cls, indices in self.indices.items():
+            if len(indices) < num_shots:
+                raise ValueError(f"Class {cls} needs at least {num_shots} distinct samples.")
     
     def __iter__(self):
         """Generate episodes"""
-        for _ in range(self.num_episodes):
-            # Sample classes
+        rng = self.rng if self.shuffle else np.random.default_rng(self.seed)
+        for episode in range(self.num_episodes):
             if self.shuffle:
-                episode_classes = np.random.choice(
-                    self.unique_classes, 
-                    self.num_way, 
-                    replace=False
-                )
+                episode_classes = rng.choice(self.unique_classes, self.num_way, replace=False)
             else:
-                episode_classes = self.unique_classes[:self.num_way]
-            
-            # Sample samples for each class
+                positions = episode * self.num_way + np.arange(self.num_way)
+                episode_classes = self.unique_classes[positions % len(self.unique_classes)]
+
             episode_indices = []
-            
             for cls in episode_classes:
-                cls_indices = np.where(self.labels == cls)[0]
-                
-                # Sample shots
-                if len(cls_indices) >= self.num_shots:
-                    selected = np.random.choice(cls_indices, self.num_shots, replace=False)
-                else:
-                    # If not enough samples, repeat
-                    selected = np.random.choice(cls_indices, self.num_shots, replace=True)
-                
-                episode_indices.extend(selected)
-            
-            # Shuffle within episode
+                episode_indices.extend(rng.choice(self.indices[cls], self.num_shots, replace=False))
             if self.shuffle:
-                np.random.shuffle(episode_indices)
-            
+                rng.shuffle(episode_indices)
+
             yield from episode_indices
     
     def __len__(self):
@@ -93,7 +88,8 @@ class EpisodicDataLoader:
                  num_shots: int = 16,
                  num_episodes: int = 1000,
                  batch_size: int = 1,
-                 shuffle: bool = True):
+                 shuffle: bool = True,
+                 seed: Optional[int] = None):
         """
         Args:
             dataset: Dataset instance
@@ -109,20 +105,30 @@ class EpisodicDataLoader:
         self.num_episodes = num_episodes
         self.batch_size = batch_size
         
-        # Create sampler
-        labels = [dataset[i][1] for i in range(len(dataset))]
+        if num_shots < 1 or num_way < 2:
+            raise ValueError("Episodes require at least two classes and one support sample per class.")
+        sample_ids = getattr(dataset, 'sample_ids', None)
+        if sample_ids is not None and (len(sample_ids) != len(dataset) or np.unique(sample_ids).size != len(dataset)):
+            raise ValueError("Each sample in an episodic dataset must have a distinct ID.")
+        labels = getattr(dataset, 'labels', None)
+        if labels is None:
+            labels = [dataset[i][1] for i in range(len(dataset))]
+        if len(labels) != len(dataset):
+            raise ValueError("Expected one label per sample.")
+        self.episode_size = num_way * (num_shots + 1)
         
         self.sampler = FewShotSampler(
             labels=labels,
             num_way=num_way,
-            num_shots=num_shots,
+            num_shots=num_shots + 1,
             num_episodes=num_episodes,
-            shuffle=shuffle
+            shuffle=shuffle,
+            seed=seed,
         )
         
         self.loader = DataLoader(
             dataset,
-            batch_size=batch_size * num_way * num_shots,
+            batch_size=batch_size * self.episode_size,
             sampler=self.sampler,
             num_workers=0,
             collate_fn=self._collate_fn
@@ -131,9 +137,6 @@ class EpisodicDataLoader:
     def _collate_fn(self, batch):
         """Custom collate function for episodes"""
         skeletons, labels = zip(*batch)
-        
-        # Reshape to episodes
-        episode_size = self.num_way * self.num_shots
         
         skeletons = torch.stack(skeletons)  # (N, T, J, 3)
         labels = torch.tensor(labels)  # (N,)
@@ -144,7 +147,7 @@ class EpisodicDataLoader:
         return iter(self.loader)
     
     def __len__(self):
-        return self.num_episodes
+        return len(self.loader)
 
 
 class FewShotModel(nn.Module):
@@ -179,7 +182,7 @@ class FewShotModel(nn.Module):
         Returns:
             Dictionary with predictions and features
         """
-        return self.base_model.forward(skeleton, return_features=return_features)
+        return self.base_model(skeleton)
     
     def compute_prototypes(self, 
                          support_skeletons: torch.Tensor,
@@ -284,11 +287,7 @@ class TestTimeAdaptation:
             Predictions for query set (M,)
         """
         # Clone model for adaptation
-        adapted_model = FewShotModel(
-            self.model.base_model,
-            num_way=self.model.num_way
-        )
-        adapted_model.load_state_dict(self.model.state_dict())
+        adapted_model = deepcopy(self.model)
         
         # Set to train mode for adaptation
         adapted_model.train()
@@ -368,7 +367,7 @@ class TestTimeAdaptation:
                     dim=-1
                 )
                 
-                predictions = similarities.argmax(dim=-1)
+                predictions = unique_labels[similarities.argmax(dim=-1)]
             else:
                 # Otherwise, use text features
                 outputs = adapted_model(query_skeletons)
@@ -377,6 +376,29 @@ class TestTimeAdaptation:
                 predictions = similarities.argmax(dim=-1)
         
         return predictions
+
+
+def _episode_scores(model, loader, skeletons, labels, device, num_way):
+    size = getattr(loader, 'episode_size', len(labels))
+    if num_way < 2 or not size or size % num_way or size < 2 * num_way:
+        raise ValueError("Expected disjoint support and query samples for every class.")
+    if labels.ndim != 1 or len(labels) != len(skeletons) or not len(labels) or len(labels) % size:
+        raise ValueError("Expected complete episodes with one label per sample.")
+    scores, targets = [], []
+    for samples, ids in zip(skeletons.split(size), labels.split(size)):
+        groups = ids.argsort(stable=True).reshape(num_way, -1)
+        classes = ids[groups[:, 0]]
+        if classes.unique().numel() != num_way or not torch.all(ids[groups] == classes[:, None]):
+            raise ValueError("Every class in an episode needs the same number of distinct samples.")
+        support = samples[groups[:, :-1].flatten()].to(device)
+        query_indices = groups[:, -1].sort().values
+        query = samples[query_indices].to(device)
+        features = model(support)['global_composed']
+        prototypes = features.reshape(num_way, -1, features.shape[-1]).mean(dim=1)
+        query_features = model(query)['global_composed']
+        scores.append(F.cosine_similarity(query_features[:, None], prototypes[None], dim=-1))
+        targets.append(torch.searchsorted(classes, ids[query_indices]).to(device))
+    return torch.cat(scores), torch.cat(targets)
 
 
 def train_few_shot(model: nn.Module,
@@ -403,6 +425,15 @@ def train_few_shot(model: nn.Module,
     Returns:
         Training history
     """
+    training_data = getattr(train_loader, 'dataset', None)
+    validation_data = getattr(val_loader, 'dataset', None)
+    training_ids = getattr(training_data, 'sample_ids', None)
+    validation_ids = getattr(validation_data, 'sample_ids', None)
+    if training_data is not None and training_data is validation_data:
+        raise ValueError("Training and validation must use separate datasets.")
+    if training_ids is not None and validation_ids is not None and np.intersect1d(training_ids, validation_ids).size:
+        raise ValueError("Training and validation sample IDs overlap.")
+
     history = {
         'train_loss': [],
         'val_acc': []
@@ -416,40 +447,8 @@ def train_few_shot(model: nn.Module,
         train_loss = 0.0
         
         for skeletons, labels in tqdm(train_loader, desc=f'Epoch {epoch+1}'):
-            skeletons = skeletons.to(device)
-            labels = labels.to(device)
-            
             optimizer.zero_grad()
-            
-            # Forward pass
-            outputs = model(skeletons)
-            features = outputs['global_composed']
-            
-            # Compute prototype-based loss
-            unique_labels = labels.unique()
-            
-            # Compute prototypes
-            prototypes = []
-            for label in unique_labels:
-                mask = labels == label
-                class_features = features[mask]
-                prototype = class_features.mean(dim=0)
-                prototypes.append(prototype)
-            
-            prototypes = torch.stack(prototypes)
-            
-            # Compute similarities
-            similarities = F.cosine_similarity(
-                features.unsqueeze(1),
-                prototypes.unsqueeze(0),
-                dim=-1
-            )
-            
-            # Create target indices
-            target = torch.zeros_like(labels)
-            for i, label in enumerate(unique_labels):
-                target[labels == label] = i
-            
+            similarities, target = _episode_scores(model, train_loader, skeletons, labels, device, num_way)
             loss = F.cross_entropy(similarities, target)
             
             loss.backward()
@@ -498,45 +497,13 @@ def evaluate_few_shot(model: nn.Module,
     
     with torch.no_grad():
         for skeletons, labels in data_loader:
-            skeletons = skeletons.to(device)
-            labels = labels.to(device)
-            
-            # Forward pass
-            outputs = model(skeletons)
-            features = outputs['global_composed']
-            
-            # Compute prototypes
-            unique_labels = labels.unique()
-            
-            prototypes = []
-            for label in unique_labels:
-                mask = labels == label
-                class_features = features[mask]
-                prototype = class_features.mean(dim=0)
-                prototypes.append(prototype)
-            
-            if len(prototypes) > 0:
-                prototypes = torch.stack(prototypes)
-                
-                # Predictions
-                similarities = F.cosine_similarity(
-                    features.unsqueeze(1),
-                    prototypes.unsqueeze(0),
-                    dim=-1
-                )
-                
-                preds = similarities.argmax(dim=-1)
-                
-                # Convert to original labels
-                for i, label in enumerate(unique_labels):
-                    preds[preds == i] = label
-                
-                correct += (preds == labels).sum().item()
-                total += labels.shape[0]
-    
-    accuracy = 100.0 * correct / total if total > 0 else 0.0
-    
-    return accuracy
+            scores, target = _episode_scores(model, data_loader, skeletons, labels, device, num_way)
+            correct += (scores.argmax(dim=-1) == target).sum().item()
+            total += target.numel()
+
+    if not total:
+        raise ValueError("No query samples to evaluate.")
+    return 100.0 * correct / total
 
 
 def run_few_shot_experiment(model: nn.Module,
@@ -544,7 +511,8 @@ def run_few_shot_experiment(model: nn.Module,
                            num_shots: int = 16,
                            num_way: int = 5,
                            num_episodes: int = 1000,
-                           device: str = 'cuda') -> Dict[str, float]:
+                           device: str = 'cuda',
+                           seed: int = 42) -> Dict[str, float]:
     """
     Run few-shot experiment as described in paper
     
@@ -566,7 +534,8 @@ def run_few_shot_experiment(model: nn.Module,
         num_shots=num_shots,
         num_episodes=num_episodes,
         batch_size=1,
-        shuffle=False  # Fixed episodes for evaluation
+        shuffle=True,
+        seed=seed,
     )
     
     # Evaluate
@@ -592,7 +561,7 @@ if __name__ == "__main__":
             
             # Generate random skeletons
             self.skeletons = torch.randn(num_samples, 64, 25, 3)
-            self.labels = torch.randint(0, num_classes, (num_samples,))
+            self.labels = torch.arange(num_samples) % num_classes
         
         def __len__(self):
             return self.num_samples
@@ -610,7 +579,7 @@ if __name__ == "__main__":
         num_episodes=10
     )
     
-    print(f"Created {len(sampler)} episodes")
+    print(f"Created {sampler.num_episodes} episodes")
     
     # Test episodic loader
     loader = EpisodicDataLoader(

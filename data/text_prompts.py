@@ -6,6 +6,12 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 
 PART_KEYS = ("head", "torso", "left_arm", "right_arm", "left_leg", "right_leg")
+PKU_MMD_CLASSES = tuple(json.loads(Path(__file__).with_name("pku_mmd_classes.json").read_text(encoding="utf-8")))
+
+
+def validate_pku_class(class_id, name):
+    if not 0 <= class_id < len(PKU_MMD_CLASSES) or name != PKU_MMD_CLASSES[class_id]:
+        raise ValueError(f"Incorrect PKU-MMD action for class {class_id}: {name!r}.")
 
 
 def load_class_prompts(
@@ -37,6 +43,8 @@ def load_class_prompts(
         parts = [row[key] for key in PART_KEYS]
         if any(not isinstance(value, str) or not value.strip() for value in [name, *parts]):
             raise ValueError(f"Incomplete prompt record for class {class_id} in {path}.")
+        if dataset_name == "pku_mmd":
+            validate_pku_class(class_id, name)
         names[class_id] = name
         descriptions[class_id] = parts
 

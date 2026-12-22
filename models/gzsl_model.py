@@ -147,11 +147,9 @@ class GZSLModel(nn.Module):
         Returns:
             Tuple of (global_text_features, part_text_features)
         """
-        descriptions = [
-            part_descriptions.get(label) or [f"{class_names[label]} motion"] * self.num_parts
-            for label in class_labels
-        ]
-        return self.text_encoder(descriptions)
+        names = [class_names[label] for label in class_labels]
+        descriptions = [part_descriptions[label] for label in class_labels]
+        return self.text_encoder(descriptions, class_names=names)
 
     def forward(self, 
                 skeleton: torch.Tensor,

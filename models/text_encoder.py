@@ -158,7 +158,7 @@ class TextEncoder(nn.Module):
         return self._encode_prompts(texts)
 
     def forward(
-        self, part_texts: list, global_text: str = None
+        self, part_texts: list, global_text: str = None, *, class_names=None
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Encode a global class anchor and separate anchors for each body part."""
         if not part_texts:
@@ -167,7 +167,11 @@ class TextEncoder(nn.Module):
         if any(len(parts) != self.num_parts for parts in parts_by_class):
             raise ValueError(f"Each class must supply {self.num_parts} body-part descriptions.")
 
-        if global_text is None:
+        if class_names is not None:
+            if global_text is not None or len(class_names) != len(parts_by_class):
+                raise ValueError("Provide one class name per group of body-part descriptions.")
+            global_prompts = [(name, *parts) for name, parts in zip(class_names, parts_by_class)]
+        elif global_text is None:
             global_prompts = [tuple(parts) for parts in parts_by_class]
         else:
             global_prompts = [global_text] * len(parts_by_class)

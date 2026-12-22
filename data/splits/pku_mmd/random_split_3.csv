@@ -1,52 +1,52 @@
 class_id,one_based_label,name,set
 0,1,bow,seen
-1,2,brushing teeth,seen
-2,3,check time,seen
-3,4,cheer up,seen
-4,5,clean,seen
+1,2,brushing hair,seen
+2,3,brushing teeth,seen
+3,4,check time from watch,seen
+4,5,cheer up,seen
 5,6,clapping,seen
-6,7,drink,seen
-8,9,fall,seen
-9,10,fight,seen
-10,11,give an item,seen
-11,12,hand waving,seen
-12,13,hit,seen
-13,14,hug,seen
-14,15,kick,seen
-15,16,lie down,seen
-17,18,point,seen
-18,19,pose,seen
-19,20,push,seen
-20,21,put on clothes,seen
-21,22,read,seen
-22,23,ride bike,seen
-23,24,ride horse,seen
-24,25,run,seen
-25,26,sit down,seen
-26,27,stand up,seen
-27,28,take a photo,seen
-29,30,throw,seen
-31,32,turn left,seen
-32,33,turn right,seen
-33,34,walk,seen
-34,35,wave goodbye,seen
-35,36,wear glasses,seen
-36,37,wear hat,seen
-37,38,wear shoes,seen
-38,39,write,seen
-39,40,yawn,seen
-41,42,cross hands,seen
-42,43,touch head,seen
-43,44,touch chest,seen
-44,45,touch back,seen
-45,46,touch neck,seen
-46,47,nausea/vomiting,seen
-47,48,hop,seen
-48,49,jump,seen
-49,50,shake hands,seen
-50,51,put on/take off cap,seen
-7,8,eat,unseen
-16,17,make a phone call,unseen
-28,29,take off clothes,unseen
-30,31,touch,unseen
-40,41,salute,unseen
+6,7,cross hands in front,seen
+8,9,drop,seen
+9,10,eat meal/snack,seen
+10,11,falling,seen
+11,12,giving something to other person,seen
+12,13,hand waving,seen
+13,14,handshaking,seen
+14,15,hopping one foot jumping,seen
+15,16,hugging other person,seen
+17,18,kicking other person,seen
+18,19,kicking something,seen
+19,20,make a phone call/answer phone,seen
+20,21,pat on back of other person,seen
+21,22,pickup,seen
+22,23,playing with phone/tablet,seen
+23,24,point finger at the other person,seen
+24,25,pointing to something with finger,seen
+25,26,punching/slapping other person,seen
+26,27,pushing other person,seen
+27,28,put on a hat/cap,seen
+29,30,reading,seen
+31,32,salute,seen
+32,33,sitting down,seen
+33,34,standing up,seen
+34,35,take off a hat/cap,seen
+35,36,take off glasses,seen
+36,37,take off jacket,seen
+37,38,take out something from pocket,seen
+38,39,taking a selfie,seen
+39,40,tear up paper,seen
+41,42,touch back,seen
+42,43,touch chest,seen
+43,44,touch head,seen
+44,45,touch neck,seen
+45,46,typing on a keyboard,seen
+46,47,use a fan,seen
+47,48,wear jacket,seen
+48,49,wear on glasses,seen
+49,50,wipe face,seen
+50,51,writing,seen
+7,8,drink water,unseen
+16,17,jump up,unseen
+28,29,put something inside pocket,unseen
+30,31,rub two hands together,unseen
+40,41,throw,unseen

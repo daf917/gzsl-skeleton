@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from numbers import Real
 from statistics import mean
-from typing import TYPE_CHECKING, Dict, List, Mapping, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, List, Mapping, Sequence
 
 import numpy as np
 
@@ -210,62 +210,6 @@ class GZSLEvaluator:
         y_pred = y_scores.argmax(dim=-1)
         
         return self.evaluate(y_true, y_pred)
-    
-    def compute_calibrated_scores(self,
-                                 y_scores: torch.Tensor,
-                                 gamma: float = 0.0) -> torch.Tensor:
-        """
-        Compute calibrated scores using gamma factor
-        
-        Args:
-            y_scores: Prediction scores (B, C)
-            gamma: Calibration factor (positive for unseen, negative for seen)
-            
-        Returns:
-            Calibrated scores
-        """
-        import torch
-
-        calibrated = y_scores.clone()
-        
-        # Apply gamma to seen classes
-        seen_indices = torch.tensor(self.seen_classes, device=y_scores.device)
-        calibrated[:, seen_indices] -= gamma
-        
-        return calibrated
-    
-    def find_optimal_gamma(self,
-                          y_true: torch.Tensor,
-                          y_scores: torch.Tensor,
-                          gamma_range: List[float] = None) -> Tuple[float, Dict[str, float]]:
-        """
-        Find optimal gamma for calibration
-        
-        Args:
-            y_true: Ground truth labels
-            y_scores: Prediction scores (B, C)
-            gamma_range: Range of gamma values to try
-            
-        Returns:
-            Tuple of (best_gamma, best_metrics)
-        """
-        if gamma_range is None:
-            gamma_range = [i * 0.1 for i in range(-20, 21)]
-        
-        best_gamma = 0.0
-        best_hm = -1.0
-        best_metrics = {}
-        
-        for gamma in gamma_range:
-            calibrated = self.compute_calibrated_scores(y_scores, gamma)
-            metrics = self.evaluate_scores(y_true, calibrated)
-            
-            if metrics['HM'] > best_hm:
-                best_hm = metrics['HM']
-                best_gamma = gamma
-                best_metrics = metrics
-        
-        return best_gamma, best_metrics
 
 
 if __name__ == "__main__":

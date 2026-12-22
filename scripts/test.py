@@ -114,7 +114,7 @@ def load_model(
     return model
 
 
-def test(model, dataloader, evaluator, device, text_features_global, *, diagnostic_gamma_sweep=False):
+def test(model, dataloader, evaluator, device, text_features_global):
     """Test model"""
     import torch
     from tqdm import tqdm
@@ -142,12 +142,6 @@ def test(model, dataloader, evaluator, device, text_features_global, *, diagnost
     for metric, value in metrics.items():
         print(f"  {metric}: {value:.1f}%")
 
-    if diagnostic_gamma_sweep:
-        best_gamma, best_metrics = evaluator.find_optimal_gamma(all_labels, all_scores)
-        print(f"\nDiagnostic gamma sweep on test labels ({best_gamma}):")
-        for metric, value in best_metrics.items():
-            print(f"  {metric}: {value:.1f}%")
-
     return metrics
 
 
@@ -155,7 +149,7 @@ def main(args):
     import torch
     from torch.utils.data import DataLoader
     from data import create_dataset, GZSLSplit
-    from data.text_prompts import load_class_prompts
+    from data.text_prompts import PKU_MMD_CLASSES, load_class_prompts
     from utils import GZSLEvaluator
 
     # Load config
@@ -194,6 +188,11 @@ def main(args):
     ):
         raise ValueError("The checkpoint was trained for a different dataset or class split.")
     
+    if split.dataset_name == "pku_mmd":
+        expected_names = {index: PKU_MMD_CLASSES[index] for index in seen_classes}
+        if checkpoint.get("class_names") != expected_names:
+            raise ValueError("Retrain the recognition checkpoint with the current PKU-MMD class mapping.")
+
     # Test dataset
     test_dataset = create_dataset(
         dataset_name=dataset_name,
@@ -232,6 +231,10 @@ def main(args):
     text_features_global = checkpoint.get("text_features_global")
     if args.text_features:
         text_features_global = torch.load(args.text_features, map_location=device, weights_only=True)
+    if text_features_global is not None and split.dataset_name == "pku_mmd":
+        if not isinstance(text_features_global, dict) or text_features_global.get("class_names") != list(PKU_MMD_CLASSES):
+            raise ValueError("PKU-MMD text features must include class_names in class ID order.")
+        text_features_global = text_features_global["global"]
     if text_features_global is None:
         class_ids = sorted(split_labels)
         class_names, part_descriptions = load_class_prompts(
@@ -259,7 +262,6 @@ def main(args):
         evaluator,
         device,
         text_features_global,
-        diagnostic_gamma_sweep=args.diagnostic_gamma_sweep,
     )
     if args.metrics_output:
         result = {
@@ -287,13 +289,11 @@ if __name__ == "__main__":
                         help='Class split number for checkpoint evaluation')
     parser.add_argument('--data-file', help='Preprocessed skeleton NPZ with held-out test samples')
     parser.add_argument('--text-features',
-                        help='Matching .pt tensor of global text features, indexed by class ID')
+                        help='Global text features in class ID order. PKU-MMD requires a dict with global and class_names.')
     parser.add_argument('--attribute-statistics', type=Path,
                         help='Training-set motion statistics NPZ for legacy checkpoints')
     parser.add_argument('--metrics-output', type=Path,
                         help='Write unrounded checkpoint metrics as JSON for aggregation')
-    parser.add_argument('--diagnostic-gamma-sweep', action='store_true',
-                        help='Also print the legacy diagnostic sweep on test labels')
     args = parser.parse_args()
 
     try:

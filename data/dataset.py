@@ -9,6 +9,8 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from .text_prompts import validate_pku_class
+
 
 SAMPLE_SPLITS = {"train": 0, "val": 1, "test": 2}
 DATASET_SPECS = {
@@ -177,6 +179,12 @@ class GZSLSplit:
             or any(type(label) is not int for label in labels) or set(labels) != set(range(num_classes))
         ):
             raise ValueError(f"Class split must partition all {num_classes} zero-based labels exactly once in {self.path}.")
+        if self.dataset_name == "pku_mmd":
+            for entry in payload["seen_classes"] + payload["unseen_classes"]:
+                if "name" in entry:
+                    validate_pku_class(entry["class_id"], entry["name"])
+                if entry.get("one_based_label", entry["class_id"] + 1) != entry["class_id"] + 1:
+                    raise ValueError(f"Incorrect one-based PKU-MMD label in {self.path}.")
         if self.split_info and (len(self._seen_classes), len(self._unseen_classes)) != (
             self.split_info["seen"], self.split_info["unseen"]
         ):

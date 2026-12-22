@@ -193,7 +193,6 @@ def create_text_features_from_prompts(prompts: Dict, text_encoder, device: str =
     import torch
 
     part_descriptions = prompts.get('part_descriptions', prompts)
-    global_descriptions = prompts.get('global_descriptions', {})
 
     text_features_global = []
     text_features_part = []
@@ -202,15 +201,9 @@ def create_text_features_from_prompts(prompts: Dict, text_encoder, device: str =
     for action, part_desc in tqdm(part_descriptions.items(), desc="Encoding prompts"):
         class_names.append(action)
 
-        # Global text
-        global_text = global_descriptions.get(action, f"{action} action")
-
-        # Part texts
-        part_texts = [part_desc.get(bp, f"{action} motion") for bp in BODY_PARTS]
-
-        # Encode (assuming single class at a time for simplicity)
+        part_texts = [part_desc[bp] for bp in BODY_PARTS]
         with torch.no_grad():
-            global_feat, part_feat = text_encoder([part_texts], global_text)
+            global_feat, part_feat = text_encoder([part_texts], class_names=[action])
 
         text_features_global.append(global_feat.cpu())
         text_features_part.append(part_feat.cpu())
