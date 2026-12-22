@@ -2,7 +2,6 @@
   {
     "class_id": 0,
     "action_class": "bow",
-    "description_source": "pku_mmd@dd31a91:0",
     "head": "The head is slightly tilted back and to the side.",
     "torso": "The torso is bent forward and slightly to the side.",
     "left_arm": "The left arm is extended forward and slightly downward.",
@@ -13,7 +12,6 @@
   {
     "class_id": 1,
     "action_class": "brushing hair",
-    "description_source": "ntu60@dd31a91:3",
     "head": "The head tilts slightly to the left.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm flexes repeatedly near the head region.",
@@ -24,7 +22,6 @@
   {
     "class_id": 2,
     "action_class": "brushing teeth",
-    "description_source": "pku_mmd@dd31a91:1",
     "head": "The head remains stable with slight head nodding.",
     "torso": "The torso is stable with minimal movement.",
     "left_arm": "The left arm is near the face with repeated small wrist motion.",
@@ -35,7 +32,6 @@
   {
     "class_id": 3,
     "action_class": "check time from watch",
-    "description_source": "pku_mmd@dd31a91:2",
     "head": "The head remains stable with slight nodding and turning.",
     "torso": "The torso is stable with minimal movement and slight rotation.",
     "left_arm": "The left arm is stable with slight flexion and extension.",
@@ -46,7 +42,6 @@
   {
     "class_id": 4,
     "action_class": "cheer up",
-    "description_source": "pku_mmd@dd31a91:3",
     "head": "The head bobs slightly.",
     "torso": "The torso sways rhythmically.",
     "left_arm": "The left arm swings forward and back.",
@@ -57,7 +52,6 @@
   {
     "class_id": 5,
     "action_class": "clapping",
-    "description_source": "pku_mmd@dd31a91:5",
     "head": "The head remains stable with slight tilt.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm bends and extends rhythmically.",
@@ -68,7 +62,6 @@
   {
     "class_id": 6,
     "action_class": "cross hands in front",
-    "description_source": "pku_mmd@dd31a91:41",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm bends and extends rhythmically.",
@@ -79,7 +72,6 @@
   {
     "class_id": 7,
     "action_class": "drink water",
-    "description_source": "pku_mmd@dd31a91:6",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso bends slightly forward with minor torso sway.",
     "left_arm": "The left arm extends forward, bending at the elbow with minor rotation.",
@@ -90,7 +82,6 @@
   {
     "class_id": 8,
     "action_class": "drop",
-    "description_source": "ntu60@dd31a91:4",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends downward with slight flexion.",
@@ -101,7 +92,6 @@
   {
     "class_id": 9,
     "action_class": "eat meal/snack",
-    "description_source": "pku_mmd@dd31a91:7",
     "head": "The head tilts slightly to the left.",
     "torso": "The torso remains stable and upright.",
     "left_arm": "The left arm swings repeatedly towards the mouth.",
@@ -112,7 +102,6 @@
   {
     "class_id": 10,
     "action_class": "falling",
-    "description_source": "pku_mmd@dd31a91:8",
     "head": "The head rotates downward and to the side.",
     "torso": "The torso bends forward and to the side.",
     "left_arm": "The left arm extends downward and to the side.",
@@ -123,7 +112,6 @@
   {
     "class_id": 11,
     "action_class": "giving something to other person",
-    "description_source": "pku_mmd@dd31a91:10",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso is slightly bent forward with minor sway.",
     "left_arm": "The left arm extends forward with slight flexion at the elbow.",
@@ -134,7 +122,6 @@
   {
     "class_id": 12,
     "action_class": "hand waving",
-    "description_source": "pku_mmd@dd31a91:11",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends and rotates with rhythmic movements.",
@@ -145,7 +132,6 @@
   {
     "class_id": 13,
     "action_class": "handshaking",
-    "description_source": "pku_mmd@dd31a91:49",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends and retracts rhythmically with slight flexion.",
@@ -156,7 +142,6 @@
   {
     "class_id": 14,
     "action_class": "hopping one foot jumping",
-    "description_source": "pku_mmd@dd31a91:47",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso shifts slightly with each hop and minor postural sway.",
     "left_arm": "The left arm swings forward and backward in a rhythmic pattern.",
@@ -167,7 +152,6 @@
   {
     "class_id": 15,
     "action_class": "hugging other person",
-    "description_source": "pku_mmd@dd31a91:13",
     "head": "The head rotates slightly.",
     "torso": "The torso bends and sways.",
     "left_arm": "The left arm extends and then retracts.",
@@ -178,7 +162,6 @@
   {
     "class_id": 16,
     "action_class": "jump up",
-    "description_source": "pku_mmd@dd31a91:48",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso translates upward with a slight lean forward.",
     "left_arm": "The left arm extends upward with a smooth arc.",
@@ -189,7 +172,6 @@
   {
     "class_id": 17,
     "action_class": "kicking other person",
-    "description_source": "ntu60@dd31a91:50",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends forward with slight flexion.",
@@ -200,7 +182,6 @@
   {
     "class_id": 18,
     "action_class": "kicking something",
-    "description_source": "pku_mmd@dd31a91:14",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends forward with slight flexion.",
@@ -211,7 +192,6 @@
   {
     "class_id": 19,
     "action_class": "make a phone call/answer phone",
-    "description_source": "pku_mmd@dd31a91:16",
     "head": "The head slightly turns and rotates.",
     "torso": "The torso remains stable with slight sway.",
     "left_arm": "The left arm extends forward and bends at the elbow.",
@@ -222,7 +202,6 @@
   {
     "class_id": 20,
     "action_class": "pat on back of other person",
-    "description_source": "ntu60@dd31a91:52",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends and moves laterally with slight rotation.",
@@ -233,7 +212,6 @@
   {
     "class_id": 21,
     "action_class": "pickup",
-    "description_source": "ntu60@dd31a91:5",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso bends forward slightly, maintaining a straight spine.",
     "left_arm": "The left arm extends forward, maintaining a straight posture.",
@@ -244,7 +222,6 @@
   {
     "class_id": 22,
     "action_class": "playing with phone/tablet",
-    "description_source": "ntu60@dd31a91:28",
     "head": "The head slightly tilts downward and rotates subtly.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm stays forward with small wrist rotation and flexion.",
@@ -255,7 +232,6 @@
   {
     "class_id": 23,
     "action_class": "point finger at the other person",
-    "description_source": "ntu60@dd31a91:53",
     "head": "The head turns slightly to the side.",
     "torso": "The torso remains stable with slight rotation.",
     "left_arm": "The left arm extends forward with the hand pointing.",
@@ -266,7 +242,6 @@
   {
     "class_id": 24,
     "action_class": "pointing to something with finger",
-    "description_source": "ntu60@dd31a91:30",
     "head": "The head turns slightly to the side.",
     "torso": "The torso remains stable with minimal movement.",
     "left_arm": "The left arm extends forward with the hand pointing.",
@@ -277,7 +252,6 @@
   {
     "class_id": 25,
     "action_class": "punching/slapping other person",
-    "description_source": "ntu60@dd31a91:49",
     "head": "The head turns sharply to the side.",
     "torso": "The torso sways slightly.",
     "left_arm": "The left arm extends forward with a punch.",
@@ -288,7 +262,6 @@
   {
     "class_id": 26,
     "action_class": "pushing other person",
-    "description_source": "pku_mmd@dd31a91:19",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso shifts slightly forward, maintaining a straight posture.",
     "left_arm": "The left arm extends forward, bending at the elbow.",
@@ -299,7 +272,6 @@
   {
     "class_id": 27,
     "action_class": "put on a hat/cap",
-    "description_source": "ntu60@dd31a91:19",
     "head": "The head slightly tilts upward and turns to the side.",
     "torso": "The torso remains stable with minor rotation.",
     "left_arm": "The left arm extends forward and slightly bends at the elbow.",
@@ -310,7 +282,6 @@
   {
     "class_id": 28,
     "action_class": "put something inside pocket",
-    "description_source": "codex",
     "head": "The head angles down toward one hip and then returns upright.",
     "torso": "The torso leans and turns slightly toward the moving hand.",
     "left_arm": "The left arm stays near the side with small balancing movements.",
@@ -321,7 +292,6 @@
   {
     "class_id": 29,
     "action_class": "reading",
-    "description_source": "pku_mmd@dd31a91:21",
     "head": "The head remains stable with slight nodding and turning.",
     "torso": "The torso remains stable with slight leaning forward and side-to-side movement.",
     "left_arm": "The left arm extends forward with slight rotation and flexion at the elbow.",
@@ -332,7 +302,6 @@
   {
     "class_id": 30,
     "action_class": "rub two hands together",
-    "description_source": "ntu60@dd31a91:33",
     "head": "The head remains stable with slight tilt.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm bends and extends rhythmically.",
@@ -343,7 +312,6 @@
   {
     "class_id": 31,
     "action_class": "salute",
-    "description_source": "pku_mmd@dd31a91:40",
     "head": "The head turns slightly to the right.",
     "torso": "The torso remains stable with slight rotation.",
     "left_arm": "The left arm extends upwards and slightly back.",
@@ -354,7 +322,6 @@
   {
     "class_id": 32,
     "action_class": "sitting down",
-    "description_source": "pku_mmd@dd31a91:25",
     "head": "The head remains stable with slight tilt.",
     "torso": "The torso bends forward, maintaining a straight spine.",
     "left_arm": "The left arm extends forward, reaching out with a steady rhythm.",
@@ -365,7 +332,6 @@
   {
     "class_id": 33,
     "action_class": "standing up",
-    "description_source": "pku_mmd@dd31a91:26",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso shifts slightly forward, maintaining a straight posture.",
     "left_arm": "The left arm extends forward, bending at the elbow.",
@@ -376,7 +342,6 @@
   {
     "class_id": 34,
     "action_class": "take off a hat/cap",
-    "description_source": "ntu60@dd31a91:20",
     "head": "The head tilts downward slightly.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends forward with slight rotation.",
@@ -387,7 +352,6 @@
   {
     "class_id": 35,
     "action_class": "take off glasses",
-    "description_source": "ntu60@dd31a91:18",
     "head": "The head slightly tilts downward and rotates to the left.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends forward with a slight bend at the elbow.",
@@ -398,7 +362,6 @@
   {
     "class_id": 36,
     "action_class": "take off jacket",
-    "description_source": "ntu60@dd31a91:14",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends outward with slight flexion.",
@@ -409,7 +372,6 @@
   {
     "class_id": 37,
     "action_class": "take out something from pocket",
-    "description_source": "codex",
     "head": "The head dips toward the hip and rises as the hand moves up.",
     "torso": "The torso twists slightly to one side and then straightens.",
     "left_arm": "The left arm remains close to the torso with little displacement.",
@@ -420,7 +382,6 @@
   {
     "class_id": 38,
     "action_class": "taking a selfie",
-    "description_source": "ntu60@dd31a91:31",
     "head": "The head rotates slightly to the side.",
     "torso": "The torso remains stable with minimal movement.",
     "left_arm": "The left arm extends forward and slightly upward.",
@@ -431,7 +392,6 @@
   {
     "class_id": 39,
     "action_class": "tear up paper",
-    "description_source": "ntu60@dd31a91:12",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm bends and extends rhythmically.",
@@ -442,7 +402,6 @@
   {
     "class_id": 40,
     "action_class": "throw",
-    "description_source": "pku_mmd@dd31a91:29",
     "head": "The head turns slightly to the side.",
     "torso": "The torso rotates and bends forward.",
     "left_arm": "The left arm extends forward and then swings back.",
@@ -453,7 +412,6 @@
   {
     "class_id": 41,
     "action_class": "touch back",
-    "description_source": "pku_mmd@dd31a91:44",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends towards the back with slight rotation.",
@@ -464,7 +422,6 @@
   {
     "class_id": 42,
     "action_class": "touch chest",
-    "description_source": "pku_mmd@dd31a91:43",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm bends slightly towards the chest with minor rotation.",
@@ -475,7 +432,6 @@
   {
     "class_id": 43,
     "action_class": "touch head",
-    "description_source": "pku_mmd@dd31a91:42",
     "head": "The head slightly sways to the side.",
     "torso": "The torso remains stable and upright.",
     "left_arm": "The left arm extends forward with a slight bend at the elbow.",
@@ -486,7 +442,6 @@
   {
     "class_id": 44,
     "action_class": "touch neck",
-    "description_source": "pku_mmd@dd31a91:45",
     "head": "The head slightly tilts to the side.",
     "torso": "The torso remains stable with minimal movement.",
     "left_arm": "The left arm extends towards the neck.",
@@ -497,7 +452,6 @@
   {
     "class_id": 45,
     "action_class": "typing on a keyboard",
-    "description_source": "ntu60@dd31a91:29",
     "head": "The head remains stable with slight head nodding.",
     "torso": "The torso is stable with minimal movement.",
     "left_arm": "The left arm is extended forward with small repeated wrist and finger motion.",
@@ -508,7 +462,6 @@
   {
     "class_id": 46,
     "action_class": "use a fan",
-    "description_source": "ntu60@dd31a91:48",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso remains stable with minor sway.",
     "left_arm": "The left arm extends forward with slight flexion.",
@@ -519,7 +472,6 @@
   {
     "class_id": 47,
     "action_class": "wear jacket",
-    "description_source": "ntu60@dd31a91:13",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso shows minimal movement, slightly swaying.",
     "left_arm": "The left arm extends forward, bending at the elbow.",
@@ -530,7 +482,6 @@
   {
     "class_id": 48,
     "action_class": "wear on glasses",
-    "description_source": "pku_mmd@dd31a91:35",
     "head": "The head remains stable with slight nodding and turning.",
     "torso": "The torso remains stable with minimal side-to-side and forward-backward movement.",
     "left_arm": "The left arm remains stable with slight flexion and extension.",
@@ -541,7 +492,6 @@
   {
     "class_id": 49,
     "action_class": "wipe face",
-    "description_source": "ntu60@dd31a91:36",
     "head": "The head slightly sways to the side.",
     "torso": "The torso remains stable and upright.",
     "left_arm": "The left arm extends forward and then moves downward.",
@@ -552,7 +502,6 @@
   {
     "class_id": 50,
     "action_class": "writing",
-    "description_source": "pku_mmd@dd31a91:38",
     "head": "The head remains stable with slight nodding.",
     "torso": "The torso shows minor rotation and slight leaning.",
     "left_arm": "The left arm extends forward with a slight upward curve.",
